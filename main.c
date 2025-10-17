@@ -9,36 +9,22 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 int main()
 {
 
-	unsigned int VAO, VBO, shaderProgram;
+	GLFWwindow		*window;
+	t_g_init		init_params;
+	unsigned int	VAO, VBO, shaderProgram;
 
-	// TODO Mettere questa cacca in una funzione che inizializzi la finestra 🪟
-	if (!glfwInit())
-	{
-		fprintf(stderr, "GLFW Init Error!\n");
-		return (1);
-	}
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+	init_params = (t_g_init){
+		.window_title = "GINO L'ENGINE PICCOLINO",
+		.error_callback = glfw_error_callback,
+		.framebuffer_size_callback = framebuffer_size_callback,
+		.key_callback = glfw_key_callback,
+		.version_major = 3,
+		.version_minor = 3,
+		.x_res = 800,
+		.y_res = 800
+	};
 
-	glfwSetErrorCallback(glfw_error_callback);
-	
-	fprintf(stdout, "Creating GLFW Window!\n");
-	GLFWwindow *window = glfwCreateWindow(800, 800, "GINO L'ENGINE PICCOLINO", NULL, NULL);
-	if (!window)
-	{
-		fprintf(stderr, "Error while creating GLFW windows that probably you already saw!\n");
-		return (1);
-	}
-	fprintf(stdout, "Window created!\n");
-
-	// Make current context
-	glfwMakeContextCurrent(window);
-	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
-
-	gladLoadGL();
-
-	glfwSetKeyCallback(window, glfw_key_callback);
+	window = g_init(init_params);
 
 	shaderProgram = create_shader_program();
 	setup_vao_vbo(window, &VAO, &VBO);
@@ -69,8 +55,8 @@ unsigned int create_shader_program(void)
     char        info_log[512];
 
 	//TODO control return (Che mi ha fatto bestemmiare quindi meglio controllarlo)
-    vertexShader = gino_new_shader("./shaders/generic.vert", GL_VERTEX_SHADER);
-    fragmentShader = gino_new_shader("./shaders/generic.frag", GL_FRAGMENT_SHADER);
+    vertexShader = g_new_shader("./shaders/generic.vert", GL_VERTEX_SHADER);
+    fragmentShader = g_new_shader("./shaders/generic.frag", GL_FRAGMENT_SHADER);
 
     // Shader Program
     unsigned int shaderProgram = glCreateProgram();
