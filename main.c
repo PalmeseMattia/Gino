@@ -28,20 +28,26 @@ int main()
 	window = g_init(init_params);
 
 	// Load texture
-	texture_id = create_texture("./assets/container.jpg");
+	texture_id = create_texture("./assets/benni.png");
 
 	shaderProgram = create_shader_program();
 	setup_vao_vbo(window, &VAO, &VBO, &EBO);
 	//glUseProgram(shaderProgram);
+	GLint timeLoc = glGetUniformLocation(shaderProgram, "time");
 
 	while (!glfwWindowShouldClose(window))
 	{
+		float t = (float)glfwGetTime();
+		
 		glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
 		glBindTexture(GL_TEXTURE_2D, texture_id);
 		glUseProgram(shaderProgram);
-        glBindVertexArray(VAO);
+		
+		glUniform1f(timeLoc, t);
+        
+		glBindVertexArray(VAO);
 
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 
@@ -59,7 +65,7 @@ unsigned int	create_texture(const char *file_path)
 	unsigned int	texture_id;
 	t_raw_texture	raw_texture;
 
-	raw_texture = load_texture("./assets/container.jpg");
+	raw_texture = load_texture(file_path);
 	if (raw_texture.raw_data == NULL)
 	{
 		log_error("TEXTURE::READING", "failed to read texture");
@@ -86,6 +92,7 @@ t_raw_texture	load_texture(const char *file_path)
 	unsigned int	width, height, nr_channels;
 	unsigned char	*texture_data;
 
+	stbi_set_flip_vertically_on_load(G_TRUE);
 	texture.raw_data = stbi_load(file_path, &width, &height, &nr_channels, 0);
 	texture.width = width;
 	texture.height = height;
